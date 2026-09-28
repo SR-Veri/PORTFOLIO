@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Santiago Salgado Roa — Director, Editor and Creative Technologist." />
+  <title>Santiago Salgado Roa — Creative Technologist</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#050505;
+      --bg-soft:#0b0b0b;
+      --surface:#111;
+      --text:#f5f5f5;
+      --muted:#9a9a9a;
+      --line:rgba(255,255,255,.12);
+      --accent:#fff;
+      --max:1440px;
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:Manrope,Arial,sans-serif;
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    ::selection{background:#fff;color:#000}
+
+    /* NAV */
+    nav{
+      position:fixed;
+      top:0;left:0;right:0;
+      z-index:1000;
+      height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 42px;
+      background:rgba(5,5,5,.72);
+      backdrop-filter:blur(22px);
+      -webkit-backdrop-filter:blur(22px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .logo img{display:block;height:29px;width:auto}
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap:30px;
+      font-size:13px;
+      color:#bcbcbc;
+    }
+    .nav-links a{transition:color .25s ease}
+    .nav-links a:hover{color:#fff}
+    .nav-cta{
+      color:#fff!important;
+      padding:9px 16px;
+      border:1px solid rgba(255,255,255,.2);
+      border-radius:999px;
+    }
+    .nav-cta:hover{background:#fff;color:#000!important}
+    .lang-btn{
+      cursor:pointer;
+      color:#fff;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.04em;
+    }
+
+    /* HERO */
+    .hero{
+      min-height:100svh;
+      position:relative;
+      display:flex;
+      align-items:flex-end;
+      overflow:hidden;
+      padding:140px 6vw 58px;
+    }
+    .hero-video{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:.5;
+      filter:brightness(.72) saturate(.9);
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.05) 35%,rgba(0,0,0,.88) 100%);
+      z-index:1;
+    }
+    .hero-content{
+      position:relative;
+      z-index:2;
+      width:100%;
+      max-width:var(--max);
+      margin:auto;
+    }
+    .eyebrow{
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#c7c7c7;
+      margin-bottom:20px;
+    }
+    .hero h1{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(48px,8vw,116px);
+      line-height:.94;
+      letter-spacing:-.055em;
+      font-weight:600;
+      max-width:1050px;
+    }
+    .hero h1 span{display:block}
+    .hero-bottom{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:40px;
+      margin-top:34px;
+    }
+    .hero-sub{
+      max-width:620px;
+      color:#c2c2c2;
+      font-size:clamp(15px,1.5vw,20px);
+    }
+    .hero-actions{display:flex;gap:12px;flex-shrink:0}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:13px 19px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.24);
+      background:rgba(255,255,255,.08);
+      backdrop-filter:blur(14px);
+      transition:.25s ease;
+      font-size:13px;
+      font-weight:600;
+    }
+    .pill:hover{background:#fff;color:#000;border-color:#fff}
+    .scroll-note{
+      position:absolute;
+      right:6vw;
+      bottom:58px;
+      z-index:3;
+      writing-mode:vertical-rl;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      font-size:10px;
+      color:#aaa;
+    }
+
+    /* SECTIONS */
+    .section{
+      max-width:var(--max);
+      margin:auto;
+      padding:150px 6vw;
+    }
+    .section-label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:#777;
+      margin-bottom:18px;
+    }
+    .section-title{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(38px,5vw,72px);
+      letter-spacing:-.045em;
+      line-height:1;
+      font-weight:500;
+    }
+    .section-intro{
+      color:#999;
+      max-width:620px;
+      margin-top:22px;
+      font-size:16px;
+    }
+
+    /* FEATURED WORK */
+    .projects{
+      margin-top:72px;
+      display:grid;
+      gap:110px;
+    }
+    .project{
+      cursor:pointer;
+    }
+    .project-media{
+      position:relative;
+      aspect-ratio:16/9;
+      overflow:hidden;
+      background:#101010;
+      border-radius:var(--radius);
+    }
+    .project-media video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s ease;
+    }
+    .project:hover .project-media video{
+      transform:scale(1.035);
+      filter:brightness(1.08);
+    }
+    .project-overlay{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      padding:28px;
+      background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.7));
+      opacity:.92;
+    }
+    .project-index{
+      font-size:11px;
+      letter-spacing:.12em;
+      color:#bbb;
+    }
+    .project-arrow{
+      width:46px;height:46px;
+      border:1px solid rgba(255,255,255,.45);
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:rgba(0,0,0,.2);
+      transition:.3s ease;
+    }
+    .project:hover .project-arrow{
+      background:#fff;
+      color:#000;
+      transform:translate(2px,-2px);
+    }
+    .project-info{
+      display:flex;
+      justify-content:space-between;
+      gap:40px;
+      padding:22px 2px 0;
+    }
+    .project-name{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(27px,3vw,43px);
+      letter-spacing:-.035em;
+    }
+    .project-desc{
+      color:#888;
+      font-size:13px;
+      text-align:right;
+      max-width:330px;
+      padding-top:6px;
+    }
+    .tags{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:11px;
+    }
+    .tag{
+      font-size:10px;
+      color:#9b9b9b;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      padding:5px 9px;
+    }
+
+    /* CAPABILITIES */
+    .capabilities{
+      margin-top:70px;
+      border-top:1px solid var(--line);
+    }
+    .capability{
+      display:grid;
+      grid-template-columns:80px 1fr 1.1fr auto;
+      align-items:center;
+      gap:30px;
+      padding:30px 0;
+      border-bottom:1px solid var(--line);
+      transition:padding .3s ease;
+    }
+    .capability:hover{padding-left:12px;padding-right:12px}
+    .cap-num{color:#555;font-size:12px}
+    .cap-name{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(25px,3vw,42px);
+      letter-spacing:-.035em;
+    }
+    .cap-detail{color:#777;font-size:13px}
+    .cap-arrow{font-size:20px;color:#666}
+
+    /* STATEMENT */
+    .statement{
+      padding-top:170px;
+      padding-bottom:170px;
+    }
+    .statement-text{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(42px,7vw,96px);
+      line-height:.98;
+      letter-spacing:-.055em;
+      max-width:1250px;
+    }
+    .statement-text .dim{color:#444}
+
+    /* ABOUT */
+    .about-grid{
+      margin-top:70px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:90px;
+    }
+    .about-lead{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(28px,3.4vw,50px);
+      line-height:1.05;
+      letter-spacing:-.04em;
+    }
+    .about-copy{color:#888;font-size:16px;max-width:540px}
+    .about-copy p+p{margin-top:22px}
+    .tool-list{
+      margin-top:45px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .tool{
+      border:1px solid var(--line);
+      padding:8px 11px;
+      border-radius:999px;
+      color:#aaa;
+      font-size:11px;
+    }
+
+    /* CONTACT */
+    .contact{
+      text-align:center;
+      padding-top:170px;
+      padding-bottom:120px;
+    }
+    .contact h2{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(52px,9vw,130px);
+      line-height:.9;
+      letter-spacing:-.065em;
+      max-width:1100px;
+      margin:0 auto 35px;
+    }
+    .contact p{color:#777;margin-bottom:34px}
+    .contact-links{
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+    .contact-link{
+      border:1px solid rgba(255,255,255,.16);
+      padding:13px 18px;
+      border-radius:999px;
+      font-size:13px;
+      transition:.25s ease;
+    }
+    .contact-link:hover{background:#fff;color:#000}
+
+    footer{
+      border-top:1px solid var(--line);
+      padding:28px 6vw;
+      display:flex;
+      justify-content:space-between;
+      color:#555;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    /* MODAL */
+    .modal{
+      position:fixed;
+      inset:0;
+      z-index:2000;
+      background:rgba(0,0,0,.9);
+      backdrop-filter:blur(18px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+    .modal.open{display:flex}
+    .modal-content{
+      width:min(1180px,100%);
+      max-height:90vh;
+      background:#101010;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:28px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:1.35fr 1fr;
+      position:relative;
+    }
+    .modal-video-side{min-height:500px;background:#000}
+    .modal-video-side video{width:100%;height:100%;object-fit:cover;display:block}
+    .modal-text-side{
+      padding:58px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+    .modal-text-side .section-label{margin-bottom:12px}
+    .modal-text-side h3{
+      font-family:"Space Grotesk",sans-serif;
+      font-size:clamp(34px,4vw,58px);
+      line-height:1;
+      letter-spacing:-.045em;
+    }
+    .modal-desc{color:#888;margin-top:18px;max-width:400px}
+    .more-btn{
+      margin-top:30px;
+      width:max-content;
+      border:1px solid rgba(255,255,255,.22);
+      color:#fff;
+      background:transparent;
+      border-radius:999px;
+      padding:12px 18px;
+      cursor:pointer;
+      transition:.25s ease;
+    }
+    .more-btn:hover{background:#fff;color:#000}
+    .close{
+      position:absolute;
+      z-index:3;
+      right:20px;top:15px;
+      width:38px;height:38px;
+      display:grid;place-items:center;
+      border-radius:50%;
+      background:rgba(0,0,0,.5);
+      border:1px solid rgba(255,255,255,.2);
+      cursor:pointer;
+      font-size:24px;
+    }
+
+    /* MOBILE */
+    .menu-toggle{display:none;cursor:pointer}
+    .menu-toggle span{display:block;width:24px;height:1px;background:#fff;margin:5px 0}
+    @media(max-width:800px){
+      nav{height:64px;padding:0 22px}
+      .menu-toggle{display:block}
+      .nav-links{
+        position:fixed;
+        top:64px;left:0;right:0;
+        display:none;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:0;
+        padding:20px 22px 30px;
+        background:rgba(5,5,5,.97);
+        border-bottom:1px solid var(--line);
+      }
+      .nav-links.open{display:flex}
+      .nav-links a,.lang-btn{padding:14px 0;font-size:16px}
+      .nav-cta{border:0;padding:14px 0}
+      .hero{padding:110px 22px 38px;min-height:92svh}
+      .hero h1{font-size:clamp(45px,14vw,76px)}
+      .hero-bottom{display:block}
+      .hero-sub{font-size:15px;max-width:520px}
+      .hero-actions{margin-top:24px}
+      .scroll-note{display:none}
+      .section{padding:105px 22px}
+      .projects{gap:80px;margin-top:52px}
+      .project-media{border-radius:20px;aspect-ratio:4/3}
+      .project-info{display:block}
+      .project-desc{text-align:left;margin-top:12px}
+      .capability{grid-template-columns:42px 1fr auto;gap:14px}
+      .cap-detail{display:none}
+      .about-grid{grid-template-columns:1fr;gap:50px}
+      .statement{padding-top:110px;padding-bottom:110px}
+      .modal{padding:12px}
+      .modal-content{grid-template-columns:1fr;max-height:94vh;overflow:auto}
+      .modal-video-side{min-height:260px}
+      .modal-text-side{padding:35px}
+      footer{padding:24px 22px;display:block}
+      footer span+span{display:block;margin-top:8px}
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="#top" aria-label="Santiago Salgado Roa">
+      <img src="assets/images/Logo SR.png" alt="SR Logo">
+    </a>
+
+    <div class="nav-links" id="nav-links">
+      <a href="#work" id="navWork">Work</a>
+      <a href="#capabilities" id="navCapabilities">Capabilities</a>
+      <a href="#about" id="navAbout">About</a>
+      <a href="#contact" id="navContact">Contact</a>
+      <a class="nav-cta" href="#contact" id="navStart">Start a project</a>
+      <span class="lang-btn" onclick="toggleLang(event)">EN / ES</span>
+    </div>
+
+    <div class="menu-toggle" id="mobile-menu" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="assets/Videos/Intro/Showreel.mp4" type="video/mp4">
+    </video>
+
+    <div class="hero-content">
+      <div class="eyebrow" id="heroEyebrow">Director · Editor · Creative Technologist</div>
+
+      <h1 id="heroTitle">
+        I turn ideas
+        <span>into visual experiences.</span>
+      </h1>
+
+      <div class="hero-bottom">
+        <p class="hero-sub" id="heroSub">
+          Film, post-production, motion and creative technology — built to make ideas impossible to ignore.
+        </p>
+
+        <div class="hero-actions">
+          <a class="pill" href="#work" id="heroWork">Explore the work ↓</a>
+          <a class="pill" href="#contact" id="heroContact">Let's work together →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-note">Scroll to explore</div>
+  </header>
+
+
+  <main>
+
+    <section class="section" id="work">
+      <div class="section-label">01 — Selected work</div>
+      <h2 class="section-title" id="workTitle">Work that tells the story.</h2>
+      <p class="section-intro" id="workIntro">
+        A selection across direction, editing, motion, content and sound. Start with the work — the process comes after.
+      </p>
+
+      <div class="projects">
+
+        <article class="project" onclick="openModal('direction', event)">
+          <div class="project-media">
+            <video autoplay muted loop playsinline preload="metadata">
+              <source src="assets/Videos/Dirección/Cena Para Dos.mp4" type="video/mp4">
+            </video>
+            <div class="project-overlay">
+              <span class="project-index">01 / 04</span>
+              <span class="project-arrow">↗</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3 class="project-name">Cena Para Dos</h3>
+              <div class="tags">
+                <span class="tag">Direction</span>
+                <span class="tag">Production</span>
+                <span class="tag">Visual Storytelling</span>
+              </div>
+            </div>
+            <p class="project-desc" id="directionDesc">A cinematic piece driven by concept, performance and visual storytelling.</p>
+          </div>
+        </article>
+
+        <article class="project" onclick="openModal('motion', event)">
+          <div class="project-media">
+            <video autoplay muted loop playsinline preload="metadata">
+              <source src="assets/Videos/Motion/3D Animation/MINDSCAPE.mp4" type="video/mp4">
+            </video>
+            <div class="project-overlay">
+              <span class="project-index">02 / 04</span>
+              <span class="project-arrow">↗</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3 class="project-name">MINDSCAPE</h3>
+              <div class="tags">
+                <span class="tag">3D</span>
+                <span class="tag">Motion</span>
+                <span class="tag">VFX</span>
+              </div>
+            </div>
+            <p class="project-desc" id="motionDesc">3D animation and visual composition where image, movement and atmosphere work together.</p>
+          </div>
+        </article>
+
+        <article class="project" onclick="openModal('content', event)">
+          <div class="project-media">
+            <video autoplay muted loop playsinline preload="metadata">
+              <source src="assets/Videos/Contenido/UMB-Conmebol.mp4" type="video/mp4">
+            </video>
+            <div class="project-overlay">
+              <span class="project-index">03 / 04</span>
+              <span class="project-arrow">↗</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3 class="project-name">UMB × CONMEBOL</h3>
+              <div class="tags">
+                <span class="tag">Content</span>
+                <span class="tag">Editing</span>
+                <span class="tag">Digital</span>
+              </div>
+            </div>
+            <p class="project-desc" id="contentDesc">Digital content designed to communicate quickly without losing visual identity.</p>
+          </div>
+        </article>
+
+        <article class="project" onclick="openModal('sound', event)">
+          <div class="project-media">
+            <video autoplay muted loop playsinline preload="metadata">
+              <source src="assets/Videos/Diseño Sonoro/MARCH.mp4" type="video/mp4">
+            </video>
+            <div class="project-overlay">
+              <span class="project-index">04 / 04</span>
+              <span class="project-arrow">↗</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3 class="project-name">MARCH</h3>
+              <div class="tags">
+                <span class="tag">Sound Design</span>
+                <span class="tag">Audio Storytelling</span>
+              </div>
+            </div>
+            <p class="project-desc" id="soundDesc">Sound designed as part of the narrative — not simply added after the picture.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+
+    <section class="section" id="capabilities">
+      <div class="section-label">02 — Capabilities</div>
+      <h2 class="section-title" id="capTitle">From the first idea to the final frame.</h2>
+
+      <div class="capabilities">
+        <div class="capability">
+          <span class="cap-num">01</span>
+          <span class="cap-name">Direct</span>
+          <span class="cap-detail" id="capDirect">Direction · Production · Visual storytelling</span>
+          <span class="cap-arrow">↗</span>
+        </div>
+        <div class="capability">
+          <span class="cap-num">02</span>
+          <span class="cap-name">Edit</span>
+          <span class="cap-detail" id="capEdit">Editing · VFX · Color · Narrative</span>
+          <span class="cap-arrow">↗</span>
+        </div>
+        <div class="capability">
+          <span class="cap-num">03</span>
+          <span class="cap-name">Create</span>
+          <span class="cap-detail" id="capCreate">Motion · 2D · 3D · Animation</span>
+          <span class="cap-arrow">↗</span>
+        </div>
+        <div class="capability">
+          <span class="cap-num">04</span>
+          <span class="cap-name">Design</span>
+          <span class="cap-detail" id="capDesign">Sound · Creative technology · Interactive</span>
+          <span class="cap-arrow">↗</span>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section statement">
+      <div class="section-label">03 — The idea</div>
+      <p class="statement-text" id="statement">
+        Cinema is my foundation.
+        <span class="dim">Technology is my playground.</span>
+      </p>
+    </section>
+
+
+    <section class="section" id="about">
+      <div class="section-label">04 — About</div>
+      <div class="about-grid">
+        <h2 class="about-lead" id="aboutLead">
+          I build visual experiences where creative direction and technology meet.
+        </h2>
+
+        <div class="about-copy">
+          <p id="aboutText1">
+            I am a professional Director and Producer in Film and Television, with a strong background in creative technology. I work across direction, editing, animation, motion, VFX and sound to transform ideas into finished experiences.
+          </p>
+          <p id="aboutText2">
+            From fiction and animation to digital content and emerging technologies, my approach is simple: understand the idea, find the strongest visual language, and make every frame earn its place.
+          </p>
+
+          <div class="tool-list">
+            <span class="tool">Premiere Pro</span>
+            <span class="tool">After Effects</span>
+            <span class="tool">Blender</span>
+            <span class="tool">Maya</span>
+            <span class="tool">3ds Max</span>
+            <span class="tool">Audition</span>
+            <span class="tool">Photoshop</span>
+            <span class="tool">Illustrator</span>
+            <span class="tool">Toon Boom</span>
+            <span class="tool">AI Creative Tools</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section contact" id="contact">
+      <div class="section-label">05 — Contact</div>
+      <h2 id="contactTitle">Have an idea?<br>Let's make it real.</h2>
+      <p id="contactText">Tell me what you're building, and let's find the right way to bring it to life.</p>
+
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:ssalgadoroa@icloud.com">Email ↗</a>
+        <a class="contact-link" href="https://wa.me/573334311042" target="_blank" rel="noopener">WhatsApp ↗</a>
+        <a class="contact-link" href="tel:+573214015868">+57 321 401 5868</a>
+      </div>
+    </section>
+
+  </main>
+
+
+  <footer>
+    <span>© 2026 Santiago Salgado Roa</span>
+    <span>Director · Editor · Creative Technologist</span>
+  </footer>
+
+
+  <div class="modal" id="modal" onclick="backgroundClose(event)">
+    <div class="modal-content">
+      <button class="close" onclick="closeModal()" aria-label="Close">×</button>
+      <div class="modal-video-side" id="modalGrid"></div>
+      <div class="modal-text-side">
+        <div class="section-label">Selected project</div>
+        <h3 id="modalTitle"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+        <button class="more-btn" onclick="goToSection(event)">
+          <span id="moreBtnText">Explore project →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    let isEnglish = true;
+    let currentLink = "";
+
+    const projectData = {
+      direction: {
+        titleEn: "Cena Para Dos",
+        titleEs: "Cena Para Dos",
+        descEn: "A cinematic piece driven by concept, performance and visual storytelling.",
+        descEs: "Una pieza cinematográfica construida desde el concepto, la puesta en escena y la narrativa visual.",
+        video: "assets/Videos/Dirección/Cena Para Dos.mp4",
+        link: "Pages/Direction & Production.html"
+      },
+      motion: {
+        titleEn: "MINDSCAPE",
+        titleEs: "MINDSCAPE",
+        descEn: "3D animation and visual composition where image, movement and atmosphere work together.",
+        descEs: "Animación 3D y composición visual donde imagen, movimiento y atmósfera trabajan juntos.",
+        video: "assets/Videos/Motion/3D Animation/MINDSCAPE.mp4",
+        link: "Pages/Editing, Motion Graphics & VFX.html"
+      },
+      content: {
+        titleEn: "UMB × CONMEBOL",
+        titleEs: "UMB × CONMEBOL",
+        descEn: "Digital content designed to communicate quickly without losing visual identity.",
+        descEs: "Contenido digital pensado para comunicar rápidamente sin perder identidad visual.",
+        video: "assets/Videos/Contenido/UMB-Conmebol.mp4",
+        link: "Pages/Content Creation.html"
+      },
+      sound: {
+        titleEn: "MARCH",
+        titleEs: "MARCH",
+        descEn: "Sound designed as part of the narrative — not simply added after the picture.",
+        descEs: "Diseño sonoro entendido como parte de la narrativa, no simplemente añadido después de la imagen.",
+        video: "assets/Videos/Diseño Sonoro/MARCH.mp4",
+        link: "Pages/Sound Design.html"
+      }
+    };
+
+    function openModal(type, event){
+      const data = projectData[type];
+      if(!data) return;
+      currentLink = data.link;
+      document.getElementById("modalTitle").textContent = isEnglish ? data.titleEn : data.titleEs;
+      document.getElementById("modalDesc").textContent = isEnglish ? data.descEn : data.descEs;
+
+      document.getElementById("modalGrid").innerHTML =
+        `<video autoplay muted loop playsinline>
+          <source src="${data.video}" type="video/mp4">
+        </video>`;
+
+      document.getElementById("modal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(){
+      document.getElementById("modal").classList.remove("open");
+      document.getElementById("modalGrid").innerHTML = "";
+      document.body.style.overflow = "";
+    }
+
+    function backgroundClose(event){
+      if(event.target === document.getElementById("modal")) closeModal();
+    }
+
+    function goToSection(){
+      if(currentLink) window.location.href = currentLink;
+    }
+
+    function toggleMenu(){
+      document.getElementById("nav-links").classList.toggle("open");
+    }
+
+    document.querySelectorAll("#nav-links a").forEach(link=>{
+      link.addEventListener("click",()=>document.getElementById("nav-links").classList.remove("open"));
+    });
+
+    function toggleLang(){
+      isEnglish = !isEnglish;
+      updateTexts();
+    }
+
+    function updateTexts(){
+      document.getElementById("navWork").textContent = isEnglish ? "Work" : "Trabajos";
+      document.getElementById("navCapabilities").textContent = isEnglish ? "Capabilities" : "Qué hago";
+      document.getElementById("navAbout").textContent = isEnglish ? "About" : "Sobre mí";
+      document.getElementById("navContact").textContent = isEnglish ? "Contact" : "Contacto";
+      document.getElementById("navStart").textContent = isEnglish ? "Start a project" : "Iniciar un proyecto";
+
+      document.getElementById("heroEyebrow").textContent = isEnglish
+        ? "Director · Editor · Creative Technologist"
+        : "Director · Editor · Creative Technologist";
+
+      document.getElementById("heroTitle").innerHTML = isEnglish
+        ? "I turn ideas<span>into visual experiences.</span>"
+        : "Convierto ideas<span>en experiencias visuales.</span>";
+
+      document.getElementById("heroSub").textContent = isEnglish
+        ? "Film, post-production, motion and creative technology — built to make ideas impossible to ignore."
+        : "Cine, postproducción, motion y tecnología creativa — para convertir ideas en experiencias imposibles de ignorar.";
+
+      document.getElementById("heroWork").textContent = isEnglish ? "Explore the work ↓" : "Ver proyectos ↓";
+      document.getElementById("heroContact").textContent = isEnglish ? "Let's work together →" : "Trabajemos juntos →";
+
+      document.getElementById("workTitle").textContent = isEnglish
+        ? "Work that tells the story."
+        : "Trabajo que cuenta la historia.";
+
+      document.getElementById("workIntro").textContent = isEnglish
+        ? "A selection across direction, editing, motion, content and sound. Start with the work — the process comes after."
+        : "Una selección de dirección, edición, motion, contenido y sonido. Primero mira el trabajo; después descubre el proceso.";
+
+      document.getElementById("directionDesc").textContent = isEnglish
+        ? "A cinematic piece driven by concept, performance and visual storytelling."
+        : "Una pieza cinematográfica construida desde el concepto, la puesta en escena y la narrativa visual.";
+
+      document.getElementById("motionDesc").textContent = isEnglish
+        ? "3D animation and visual composition where image, movement and atmosphere work together."
+        : "Animación 3D y composición visual donde imagen, movimiento y atmósfera trabajan juntos.";
+
+      document.getElementById("contentDesc").textContent = isEnglish
+        ? "Digital content designed to communicate quickly without losing visual identity."
+        : "Contenido digital pensado para comunicar rápidamente sin perder identidad visual.";
+
+      document.getElementById("soundDesc").textContent = isEnglish
+        ? "Sound designed as part of the narrative — not simply added after the picture."
+        : "Diseño sonoro entendido como parte de la narrativa, no simplemente añadido después de la imagen.";
+
+      document.getElementById("capTitle").textContent = isEnglish
+        ? "From the first idea to the final frame."
+        : "Desde la primera idea hasta el último frame.";
+
+      document.getElementById("capDirect").textContent = isEnglish
+        ? "Direction · Production · Visual storytelling"
+        : "Dirección · Producción · Narrativa visual";
+
+      document.getElementById("capEdit").textContent = isEnglish
+        ? "Editing · VFX · Color · Narrative"
+        : "Edición · VFX · Color · Narrativa";
+
+      document.getElementById("capCreate").textContent = isEnglish
+        ? "Motion · 2D · 3D · Animation"
+        : "Motion · 2D · 3D · Animación";
+
+      document.getElementById("capDesign").textContent = isEnglish
+        ? "Sound · Creative technology · Interactive"
+        : "Sonido · Tecnología creativa · Interactivo";
+
+      document.getElementById("statement").innerHTML = isEnglish
+        ? 'Cinema is my foundation.<span class="dim">Technology is my playground.</span>'
+        : 'El cine es mi base.<span class="dim">La tecnología es mi campo de juego.</span>';
+
+      document.getElementById("aboutLead").textContent = isEnglish
+        ? "I build visual experiences where creative direction and technology meet."
+        : "Creo experiencias visuales donde la dirección creativa y la tecnología se encuentran.";
+
+      document.getElementById("aboutText1").textContent = isEnglish
+        ? "I am a professional Director and Producer in Film and Television, with a strong background in creative technology. I work across direction, editing, animation, motion, VFX and sound to transform ideas into finished experiences."
+        : "Soy profesional en Dirección y Producción en Cine y Televisión, con una sólida base en tecnología creativa. Trabajo en dirección, edición, animación, motion, VFX y sonido para transformar ideas en experiencias terminadas.";
+
+      document.getElementById("aboutText2").textContent = isEnglish
+        ? "From fiction and animation to digital content and emerging technologies, my approach is simple: understand the idea, find the strongest visual language, and make every frame earn its place."
+        : "Desde ficción y animación hasta contenido digital y tecnologías emergentes, mi enfoque es simple: entender la idea, encontrar el lenguaje visual más fuerte y hacer que cada frame tenga un propósito.";
+
+      document.getElementById("contactTitle").innerHTML = isEnglish
+        ? "Have an idea?<br>Let's make it real."
+        : "¿Tienes una idea?<br>Hagámosla realidad.";
+
+      document.getElementById("contactText").textContent = isEnglish
+        ? "Tell me what you're building, and let's find the right way to bring it to life."
+        : "Cuéntame qué estás construyendo y encontremos la mejor forma de darle vida.";
+
+      document.getElementById("moreBtnText").textContent = isEnglish ? "Explore project →" : "Ver proyecto →";
+    }
+
+    updateTexts();
+
+    document.addEventListener("keydown",(event)=>{
+      if(event.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>
