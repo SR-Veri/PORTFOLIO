@@ -85,3 +85,15 @@
   window.addEventListener('resize',update,{passive:true});
   update();
 })();
+
+(() => {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const enter = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('motion-enter');
+      enter.unobserve(entry.target);
+    }
+  }, {threshold: 0.25});
+  document.querySelectorAll('.feed-head, #work .section-head, .about-grid, #contact h2').forEach(item => enter.observe(item));
+})();
