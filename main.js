@@ -26,29 +26,59 @@
   if (!player || typeof player.showModal !== 'function') return;
   const stage = player.querySelector('.player-stage');
   const title = player.querySelector('#player-title');
+  const video = stage.querySelector('video');
   const fallback = player.querySelector('.player-link');
+  const error = player.querySelector('.video-error');
+  const picker = player.querySelector('#video-select');
+  const [prev,next] = player.querySelectorAll('[data-step]');
+  const links = [...document.querySelectorAll('a.watch[data-video]')];
+  const unique = new Map();
+  for (const link of links) {
+    if (!unique.has(link.dataset.video)) unique.set(link.dataset.video, link);
+  }
+  const clips = [...unique.values()];
+  for (const [index, link] of clips.entries()) picker.add(new Option(link.dataset.title,index));
+
   let opener;
+  function loadClip(index) {
+    const link=clips[index];
+    if (!link) return;
+    picker.value=String(index);
+    prev.disabled=index===0;
+    next.disabled=index===clips.length-1;
+    const label=index===0?'Showreel':link.dataset.title;
+    title.textContent=label;
+    picker.options[0].text='Showreel';
+    error.hidden=true;
+    stage.classList.toggle('portrait',link.dataset.orient==='portrait');
+    fallback.href=link.href;
+    video.setAttribute('aria-label',label);
+    video.src=link.href;
+    video.play().catch(()=>{});
+  }
   document.addEventListener('click', event => {
-    const link = event.target.closest('a.watch[data-drive]');
+    const link=event.target.closest('a.watch[data-video]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const id = link.dataset.drive;
-    if (!/^[A-Za-z0-9_-]+$/.test(id)) return;
+    const index=clips.findIndex(clip=>clip.dataset.video===link.dataset.video);
+    if(index<0)return;
     event.preventDefault();
-    opener = link;
-    title.textContent = link.dataset.title;
-    fallback.href = link.href;
-    stage.classList.toggle('portrait', link.dataset.orient === 'portrait');
-    const frame = document.createElement('iframe');
-    frame.title = link.dataset.title;
-    frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
-    frame.allowFullscreen = true;
-    frame.src = 'https://drive.google.com/file/d/' + id + '/preview';
-    stage.replaceChildren(frame);
+    opener=link;
     player.showModal();
+    loadClip(index);
   });
-  player.addEventListener('close', () => { stage.replaceChildren(); opener?.focus({preventScroll:true}); });
-  player.addEventListener('click', event => { if (event.target === player) player.close(); });
+  picker.addEventListener('change',()=>loadClip(Number(picker.value)));
+  prev.addEventListener('click',()=>loadClip(Number(picker.value)-1));
+  next.addEventListener('click',()=>loadClip(Number(picker.value)+1));
+  video.addEventListener('error',()=>{ if(player.open&&video.hasAttribute('src'))error.hidden=false; });
+  player.addEventListener('close',()=>{
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    opener?.focus({preventScroll:true});
+  });
+  player.addEventListener('click',event=>{if(event.target===player)player.close();});
 })();
+
 
 (() => {
   const track = document.querySelector('.feed-track');
