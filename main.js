@@ -22,61 +22,121 @@
 })();
 
 (() => {
-  const player = document.querySelector('dialog.player');
-  if (!player || typeof player.showModal !== 'function') return;
-  const stage = player.querySelector('.player-stage');
-  const title = player.querySelector('#player-title');
-  const video = stage.querySelector('video');
-  const fallback = player.querySelector('.player-link');
-  const error = player.querySelector('.video-error');
-  const picker = player.querySelector('#video-select');
-  const [prev,next] = player.querySelectorAll('[data-step]');
-  const links = [...document.querySelectorAll('a.watch[data-video]')];
-  const unique = new Map();
-  for (const link of links) {
-    if (!unique.has(link.dataset.video)) unique.set(link.dataset.video, link);
+  const en=document.documentElement.lang==='en';
+  const t=(es,eng)=>en?eng:es;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer=matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  let activeCard=null, library=null, activePreview=null;
+  function stopLibrary(){if(library&&!library.paused)library.pause();}
+  for (const card of document.querySelectorAll('.in-video')){
+    const v=card.querySelector('video'), hit=card.querySelector('.video-hit'), controls=card.querySelector('.inline-controls');
+    const range=controls.querySelector('input'), sound=controls.querySelector('.media-mute');
+    let mode='idle', timer, inside=false, audio=true;
+    const state={
+      v, setMode(value){mode=value;card.dataset.mode=value;},
+      stop(){clearTimeout(timer);v.pause();state.setMode('paused');},
+      endPreview(){
+        clearTimeout(timer);
+        if(mode!=='preview')return;
+        v.pause();state.setMode('idle');
+        if(activePreview===state)activePreview=null;
+      }
+    };
+    const play=(mute)=>{
+      if(!v.hasAttribute('src'))v.src=card.dataset.media;
+      v.muted=mute;
+      return v.play();
+    };
+    function visual(){
+      const manual=mode==='manual'&&!v.paused;
+      hit.setAttribute('aria-label',(manual?t('Pausar','Pause'):t('Reproducir','Play'))+' '+card.dataset.title);
+      hit.dataset.playing=manual?'1':'0';
+    }
+    function audioVisual(){
+      sound.setAttribute('aria-label',audio?t('Silenciar','Mute'):t('Activar sonido','Unmute'));
+      sound.setAttribute('aria-pressed',String(!audio));
+    }
+    hit.setAttribute('role','button');
+    hit.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();hit.click();}});
+    v.addEventListener('play',visual);v.addEventListener('pause',visual);
+    v.addEventListener('loadeddata',()=>{card.dataset.loaded='1';});
+    v.addEventListener('ended',()=>{if(mode==='preview')state.endPreview();else state.stop();visual();});
+    v.addEventListener('timeupdate',()=>{if(v.duration>0)range.value=Math.round(v.currentTime*1000/v.duration);});
+    range.addEventListener('input',()=>{if(v.duration>0)v.currentTime=Number(range.value)*v.duration/1000;});
+    sound.addEventListener('click',()=>{audio=!audio;v.muted=!audio;audioVisual();});
+    card.addEventListener('pointerenter',e=>{
+      inside=true;
+      if(e.pointerType!=='mouse'||!finePointer.matches||reduced.matches||mode!=='idle')return;
+      timer=setTimeout(()=>{
+        if(!inside||mode!=='idle'||(activeCard&&!activeCard.v.paused)||(library&&!library.paused))return;
+        if(activePreview&&activePreview!==state)activePreview.endPreview();
+        activePreview=state;state.setMode('preview');
+        play(true).catch(()=>{if(mode==='preview')state.endPreview();});
+      },125);
+    });
+    card.addEventListener('pointerleave',()=>{inside=false;clearTimeout(timer);state.endPreview();});
+    hit.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();clearTimeout(timer);
+      if(mode==='manual'&&!v.paused){state.stop();visual();return;}
+      if(activePreview&&activePreview!==state)activePreview.endPreview();
+      if(activePreview===state)activePreview=null;
+      if(activeCard&&activeCard!==state)activeCard.stop();
+      stopLibrary();activeCard=state;state.setMode('manual');
+      controls.hidden=false;audioVisual();
+      if(v.ended)v.currentTime=0;
+      play(!audio).catch(()=>{if(mode==='manual'){state.stop();visual();}});
+      visual();
+    });
   }
-  const clips = [...unique.values()];
-  for (const [index, link] of clips.entries()) picker.add(new Option(link.dataset.title,index));
 
-  let opener;
-  function loadClip(index) {
-    const link=clips[index];
-    if (!link) return;
-    picker.value=String(index);
-    prev.disabled=index===0;
-    next.disabled=index===clips.length-1;
-    const label=index===0?'Showreel':link.dataset.title;
-    title.textContent=label;
-    picker.options[0].text='Showreel';
-    error.hidden=true;
-    stage.classList.toggle('portrait',link.dataset.orient==='portrait');
-    fallback.href=link.href;
-    video.setAttribute('aria-label',label);
-    video.src=link.href;
-    video.play().catch(()=>{});
+  const area=document.querySelector('#videoteca'), intro=document.querySelector('[data-library-open]');
+  if(area&&intro){
+    library=area.querySelector('video');
+    const pick=area.querySelector('select'), frame=area.querySelector('.library-player');
+    const stopCards=()=>{activePreview?.endPreview();activeCard?.stop();};
+    const load=()=>{
+      const item=pick.selectedOptions[0];
+      stopCards();frame.classList.toggle('portrait',item.dataset.orient==='portrait');
+      library.setAttribute('aria-label',item.textContent);
+      if(library.getAttribute('src')!==item.value)library.src=item.value;
+      library.play().catch(()=>{});
+    };
+    intro.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();area.hidden=false;load();area.scrollIntoView({block:'start'});area.querySelector('h2').focus({preventScroll:true});
+    });
+    pick.addEventListener('change',load);
+    library.addEventListener('play',stopCards);
+    area.querySelector('.library-close').addEventListener('click',()=>{
+      library.pause();area.hidden=true;intro.focus();
+    });
   }
-  document.addEventListener('click', event => {
-    const link=event.target.closest('a.watch[data-video]');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const index=clips.findIndex(clip=>clip.dataset.video===link.dataset.video);
-    if(index<0)return;
-    event.preventDefault();
-    opener=link;
-    player.showModal();
-    loadClip(index);
-  });
-  picker.addEventListener('change',()=>loadClip(Number(picker.value)));
-  prev.addEventListener('click',()=>loadClip(Number(picker.value)-1));
-  next.addEventListener('click',()=>loadClip(Number(picker.value)+1));
-  video.addEventListener('error',()=>{ if(player.open&&video.hasAttribute('src'))error.hidden=false; });
-  player.addEventListener('close',()=>{
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    opener?.focus({preventScroll:true});
-  });
-  player.addEventListener('click',event=>{if(event.target===player)player.close();});
+
+  const bg=document.querySelector('.background-reel'), toggle=document.querySelector('.background-toggle');
+  if(bg&&toggle){
+    let visible=true, stopped=reduced.matches||navigator.connection?.saveData===true;
+    const update=()=>{
+      if(stopped||!visible||document.hidden){bg.pause();return;}
+      if(!bg.hasAttribute('src'))bg.src=bg.dataset.src;
+      bg.muted=true;bg.play().catch(()=>{});
+    };
+    function label(){
+      toggle.setAttribute('aria-label',bg.paused?t('Reproducir el fondo','Play background video'):t('Pausar el fondo','Pause background video'));
+      toggle.firstElementChild.textContent=bg.paused?'▶':'Ⅱ';
+    }
+    toggle.hidden=false;
+    toggle.addEventListener('click',()=>{stopped=!bg.paused;update();label();});
+    bg.addEventListener('playing',()=>{bg.parentElement.dataset.moving='1';label();});
+    bg.addEventListener('pause',label);
+    if('IntersectionObserver' in window){
+      const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();},{threshold:.06});
+      watch.observe(bg.closest('.hero'));
+    }
+    document.addEventListener('visibilitychange',update);
+    reduced.addEventListener('change',e=>{if(e.matches)stopped=true;update();label();});
+    update();label();
+  }
 })();
 
 
