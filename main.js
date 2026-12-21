@@ -33,22 +33,15 @@
   let preview=null, opener=null, queued=0;
   const dialog=typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal
     ? document.createElement('dialog') : null;
-  let player,stage,title,close;
+  let player,title,close;
   if(dialog){
     dialog.className='expanded-video';
     dialog.setAttribute('aria-labelledby','expanded-video-title');
-    dialog.innerHTML='<div class="expanded-video-head"><h2 id="expanded-video-title"></h2><button class="expanded-video-close" type="button"><span aria-hidden="true">×</span></button></div><button class="expanded-video-stage" type="button"><video playsinline preload="metadata" aria-hidden="true"></video></button>';
+    dialog.innerHTML='<div class="expanded-video-head"><h2 id="expanded-video-title"></h2><button class="expanded-video-close" type="button"><span aria-hidden="true">×</span></button></div><div class="expanded-video-stage"><video controls playsinline preload="metadata" aria-labelledby="expanded-video-title"></video></div>';
     title=dialog.querySelector('h2'); close=dialog.querySelector('.expanded-video-close');
-    stage=dialog.querySelector('.expanded-video-stage'); player=stage.querySelector('video');
+    player=dialog.querySelector('video');
     close.setAttribute('aria-label',t('Cerrar video','Close video'));
     document.body.append(dialog);
-    const label=()=>stage.setAttribute('aria-label',player.paused?t('Reproducir video','Play video'):t('Pausar video','Pause video'));
-    for(const event of ['play','pause','ended'])player.addEventListener(event,label);
-    stage.addEventListener('click',()=>{
-      if(!player.paused){player.pause();return;}
-      if(player.ended)player.currentTime=0;
-      player.play().catch(label);
-    });
     close.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
     const release=()=>{
@@ -115,7 +108,6 @@
       clearPreview();
       opener=hit;title.textContent=card.dataset.title;
       dialog.classList.toggle('is-portrait',card.classList.contains('portrait'));
-      stage.setAttribute('aria-label',t('Pausar video','Pause video'));
       dialog.showModal();close.focus({preventScroll:true});
       player.src=card.dataset.media;
       player.muted=false;

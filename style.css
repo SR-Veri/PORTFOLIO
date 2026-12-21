@@ -255,7 +255,7 @@ body:has(.expanded-video[open]){overflow:hidden}
 .social-video .expand-glyph{top:auto;bottom:9px}
 .video-hit:is(:hover,:focus-visible) .expand-glyph{background:#221821}
 .expanded-video-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;font:inherit;font-size:1.75rem;line-height:1;color:#fff5ec;background:#473441;cursor:pointer}
-.expanded-video-stage{display:block;width:100%;padding:0;border:0;background:#090609;cursor:pointer;touch-action:manipulation}
-.expanded-video-stage video{display:block;width:100%;max-height:calc(100dvh - 107px);object-fit:contain;pointer-events:none}
+.expanded-video-stage{display:block;width:100%;padding:0;border:0;background:#090609}
+.expanded-video-stage video{display:block;width:100%;max-height:calc(100dvh - 107px);object-fit:contain}
 .expanded-video :focus-visible{outline:2px solid #ffbb9c;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.video-canvas>video{transition:opacity .15s}}
