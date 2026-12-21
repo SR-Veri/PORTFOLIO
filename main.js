@@ -50,7 +50,7 @@
       queue();
     };
     dialog.addEventListener('close',release);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)player.pause();});
+    // Let the native player keep running when the browser enters Picture in Picture.
   }
   function clearPreview(state=preview){
     if(!state)return;
