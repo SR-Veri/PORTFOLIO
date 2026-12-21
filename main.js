@@ -129,33 +129,45 @@
   reduced.addEventListener('change',queue);
   navigator.connection?.addEventListener?.('change',queue);
 
+
   if(bg){
-    let visible=true;
+    const art=bg.parentElement, poster=art.querySelector('img[data-motion]');
+    const still=poster.getAttribute('src');
+    let visible=true, blocked=false;
+    const resetPoster=()=>{
+      if(poster.getAttribute('src')!==still)poster.src=still;
+    };
+    const permitted=()=>!reduced.matches&&!saveData()&&!document.hidden&&visible;
+    const fallback=()=>{
+      art.dataset.fallback='1';
+      if(poster.getAttribute('src')!==poster.dataset.motion)poster.src=poster.dataset.motion;
+    };
     const sync=()=>{
-      if(reduced.matches||saveData()||document.hidden||!visible){
+      if(!permitted()){
         bg.autoplay=false;bg.pause();
-        if(reduced.matches||saveData())delete bg.parentElement.dataset.moving;
+        resetPoster();
+        if(reduced.matches||saveData())art.dataset.fallback='1';
         return;
       }
-      bg.defaultMuted=true;bg.muted=true;bg.loop=true;bg.playsInline=true;bg.autoplay=true;
-      if(!bg.hasAttribute('src'))bg.src=bg.dataset.src;
-      if(bg.paused)bg.play().catch(()=>{});
+      if(blocked){fallback();return;}
+      delete art.dataset.fallback;
+      bg.muted=true;bg.defaultMuted=true;bg.autoplay=true;
+      if(bg.paused)bg.play().catch(error=>{
+        if(!permitted()||!['NotAllowedError','NotSupportedError'].includes(error.name))return;
+        blocked=true;fallback();
+      });
     };
-    bg.addEventListener('playing',()=>{bg.parentElement.dataset.moving='1';});
+    poster.addEventListener('error',resetPoster);
+    bg.addEventListener('error',()=>{blocked=true;if(permitted())fallback();});
+    bg.addEventListener('playing',()=>{if(permitted()&&!blocked)delete art.dataset.fallback;});
     if('IntersectionObserver' in window){
       const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
       observer.observe(bg.closest('.hero'));
     }
-    for(const event of ['loadeddata','canplay'])bg.addEventListener(event,sync,{once:true});
     document.addEventListener('visibilitychange',sync);
     window.addEventListener('pageshow',sync);
     reduced.addEventListener('change',sync);
     navigator.connection?.addEventListener?.('change',sync);
-    // If iOS requires interaction (for example in Low Power Mode), retry on
-    // a regular tap or keypress without adding a separate hero control.
-    for(const event of ['click','keydown'])document.addEventListener(event,()=>{
-      if(!dialog?.open&&bg.paused)sync();
-    });
     sync();
   }
   queue();
